@@ -15,9 +15,11 @@ A production-style **Netflix/Amazon-inspired recommendation engine** combining c
 ---
 
 ## 🖼 Demo
-
-(Add screenshots or screen recording here — VERY IMPORTANT)
-
+<img width="1083" height="491" alt="r1" src="https://github.com/user-attachments/assets/5a7b673f-9ce1-4fbb-b789-2c22c27bce24" />
+<img width="924" height="481" alt="r2" src="https://github.com/user-attachments/assets/cba38b37-2ef5-45e7-976f-705a86967b81" />
+<img width="1348" height="593" alt="r3" src="https://github.com/user-attachments/assets/a4d67dba-73b2-42b2-8992-aa2febab4538" />
+<img width="1346" height="544" alt="r4" src="https://github.com/user-attachments/assets/4b6096c6-17d0-4b87-b234-a710243e25d3" />
+<img width="1334" height="541" alt="r5" src="https://github.com/user-attachments/assets/3289a335-21be-42b9-845a-e5dff3210d8e" />
 ---
 
 ## 🛠 Tech Stack
