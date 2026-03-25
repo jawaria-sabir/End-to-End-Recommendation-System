@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  recsys:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - rec-data:/app/backend/data
+      - rec-models:/app/backend/models
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  rec-data:
+  rec-models:

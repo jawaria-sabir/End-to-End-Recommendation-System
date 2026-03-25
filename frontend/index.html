@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CineRec — Deep Learning Recommender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="grain"></div>
+
+<!-- Boot screen -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo"><span class="bl-brk">[</span>CineRec<span class="bl-brk">]</span></div>
+    <p class="boot-sub">Deep Learning Recommendation Engine</p>
+    <div class="boot-bar"><div class="bb-fill" id="bb-fill"></div></div>
+    <p class="boot-msg" id="boot-msg">Initialising neural models…</p>
+  </div>
+</div>
+
+<!-- Login -->
+<div id="modal-login" class="modal hidden">
+  <div class="modal-box">
+    <h2 class="mb-logo">Cine<em>Rec</em></h2>
+    <p class="mb-sub">Sign in to continue</p>
+    <div class="mb-field"><label>Username</label><input id="li-u" type="text" placeholder="admin" autocomplete="off"></div>
+    <div class="mb-field"><label>Password</label><input id="li-p" type="password" placeholder="••••••••"></div>
+    <button class="btn-primary" id="li-btn">Sign In →</button>
+    <p class="mb-hint">Default: admin / admin123</p>
+  </div>
+</div>
+
+<!-- Training overlay -->
+<div id="training-overlay" class="hidden">
+  <div class="to-inner">
+    <div class="to-spinner"></div>
+    <h3>Training Models</h3>
+    <div id="to-log"></div>
+    <p class="to-hint">ALS · SVD · NCF · Content-Based · Hybrid Ensemble</p>
+  </div>
+</div>
+
+<!-- App shell -->
+<div id="app" class="hidden">
+
+  <aside id="sidebar">
+    <div class="sb-brand">Cine<em>Rec</em></div>
+    <nav>
+      <button class="sn active" data-view="discover"><span>✦</span>Discover</button>
+      <button class="sn" data-view="recommend"><span>◎</span>For You</button>
+      <button class="sn" data-view="catalog"><span>▦</span>Catalog</button>
+      <button class="sn" data-view="analytics"><span>◆</span>Analytics</button>
+      <button class="sn" data-view="compare"><span>⇌</span>Compare Models</button>
+    </nav>
+    <div class="sb-footer">
+      <div class="sf-status"><span class="sf-dot" id="sf-dot"></span><span id="sf-lbl">—</span></div>
+      <button id="logout-btn">Sign out</button>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <!-- DISCOVER -->
+    <section id="view-discover" class="view active">
+      <header class="vh">
+        <div><h1>Discover</h1><p>Trending &amp; top-rated across all users</p></div>
+        <div class="vh-r">
+          <div class="search-wrap">
+            <input type="text" id="search-box" class="s-input" placeholder="Search movies…">
+          </div>
+        </div>
+      </header>
+      <div id="search-results" class="hidden">
+        <div class="sec-head"><h2 id="search-ttl">Results</h2></div>
+        <div class="cg" id="search-grid"></div>
+      </div>
+      <div class="hero-row" id="hero-row"></div>
+      <div class="sec-head"><h2>Trending Now</h2><span class="badge">Bayesian Popularity</span></div>
+      <div class="cg" id="trending-grid"></div>
+    </section>
+
+    <!-- FOR YOU -->
+    <section id="view-recommend" class="view">
+      <header class="vh">
+        <div><h1>For You</h1><p>Personalised recommendations</p></div>
+        <div class="vh-r">
+          <select id="rec-user" class="sel"></select>
+          <div id="model-tabs">
+            <button class="mt active" data-model="hybrid">Hybrid</button>
+            <button class="mt" data-model="als">ALS</button>
+            <button class="mt" data-model="svd">SVD</button>
+            <button class="mt" data-model="ncf">NCF</button>
+            <button class="mt" data-model="content">Content</button>
+          </div>
+        </div>
+      </header>
+      <div id="profile-card" class="profile-card hidden"></div>
+      <div class="sec-head"><h2>Top Picks</h2><span class="badge" id="rec-badge">Hybrid</span></div>
+      <div class="cg" id="rec-grid"></div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="view-catalog" class="view">
+      <header class="vh">
+        <div><h1>Full Catalog</h1><p>All 80 movies in the dataset</p></div>
+        <div class="vh-r">
+          <input type="text" id="cat-search" class="s-input" placeholder="Filter…">
+          <select id="cat-genre" class="sel"><option value="">All Genres</option></select>
+        </div>
+      </header>
+      <div class="catalog-list" id="catalog-list"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="view-analytics" class="view">
+      <header class="vh"><div><h1>Analytics</h1><p>System performance &amp; data insights</p></div></header>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kv" id="kv-u">—</div><div class="kl">Users</div></div>
+        <div class="kpi hi"><div class="kv" id="kv-i">—</div><div class="kl">Movies</div></div>
+        <div class="kpi"><div class="kv" id="kv-r">—</div><div class="kl">Ratings</div></div>
+        <div class="kpi hi"><div class="kv" id="kv-rmse">—</div><div class="kl">Hybrid RMSE</div></div>
+        <div class="kpi"><div class="kv" id="kv-als">—</div><div class="kl">ALS Time</div></div>
+        <div class="kpi"><div class="kv" id="kv-ncf">—</div><div class="kl">NCF Time</div></div>
+      </div>
+      <div class="an-grid">
+        <div class="an-card">
+          <h3>Model Pipeline</h3>
+          <div class="pipeline" id="pipeline"></div>
+        </div>
+        <div class="an-card wide">
+          <h3>Training Log</h3>
+          <div class="tlog" id="tlog"></div>
+          <button class="btn-outline" id="retrain-btn" style="margin-top:12px">↺ Retrain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE MODELS -->
+    <section id="view-compare" class="view">
+      <header class="vh">
+        <div><h1>Model Comparison</h1><p>Side-by-side recommendations per algorithm</p></div>
+        <div class="vh-r"><select id="cmp-user" class="sel"></select></div>
+      </header>
+      <div class="compare-grid" id="compare-grid">
+        <div class="cmp-col" data-m="als"><div class="cmp-h">ALS<small>Matrix Factorization</small></div><div class="cmp-body" id="cmp-als"></div></div>
+        <div class="cmp-col" data-m="svd"><div class="cmp-h">SVD<small>Truncated SVD</small></div><div class="cmp-body" id="cmp-svd"></div></div>
+        <div class="cmp-col" data-m="ncf"><div class="cmp-h">NCF<small>NeuMF Neural CF</small></div><div class="cmp-body" id="cmp-ncf"></div></div>
+        <div class="cmp-col" data-m="content"><div class="cmp-h">Content<small>Genre Similarity</small></div><div class="cmp-body" id="cmp-content"></div></div>
+        <div class="cmp-col gold" data-m="hybrid"><div class="cmp-h">Hybrid<small>Ensemble (best)</small></div><div class="cmp-body" id="cmp-hybrid"></div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Detail drawer -->
+<div id="drawer" class="drawer hidden">
+  <button id="d-close">✕</button>
+  <div id="d-body"></div>
+</div>
+<div id="d-bg" class="d-bg hidden"></div>
+
+<div id="toasts"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
